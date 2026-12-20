@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "assets": [
+    {"path": "modality-data-icons/ecg.png", "category": "modality-data-icons", "name": "ecg.png", "source": "openmoji:ecg-waves", "tags": ["waveform", "signal", "sensor"]},
+    {"path": "modality-data-icons/hospital.png", "category": "modality-data-icons", "name": "hospital.png", "source": "openmoji:hospital", "tags": ["site", "domain", "clinical"]},
+    {"path": "modality-data-icons/patient.png", "category": "modality-data-icons", "name": "patient.png", "source": "openmoji:person-in-bed", "tags": ["subject", "longitudinal"]},
+    {"path": "modality-data-icons/speech.png", "category": "modality-data-icons", "name": "speech.png", "source": "openmoji:speech-balloon", "tags": ["text", "query", "prompt"]},
+    {"path": "modality-data-icons/xray.png", "category": "modality-data-icons", "name": "xray.png", "source": "openmoji:x-ray", "tags": ["imaging", "vision", "modality"]},
+    {"path": "ml-system-icons/barchart.png", "category": "ml-system-icons", "name": "barchart.png", "source": "openmoji:bar-chart", "tags": ["metric", "score", "benchmark"]},
+    {"path": "ml-system-icons/brain.png", "category": "ml-system-icons", "name": "brain.png", "source": "openmoji:brain", "tags": ["memory", "experiential", "learning"]},
+    {"path": "ml-system-icons/bullseye.png", "category": "ml-system-icons", "name": "bullseye.png", "source": "openmoji:bullseye", "tags": ["target", "objective", "goal"]},
+    {"path": "ml-system-icons/lock.png", "category": "ml-system-icons", "name": "lock.png", "source": "openmoji:locked", "tags": ["static", "locked", "specification"]},
+    {"path": "ml-system-icons/magnify.png", "category": "ml-system-icons", "name": "magnify.png", "source": "openmoji:magnifying-glass-tilted-left", "tags": ["inspect", "probe", "instance"]},
+    {"path": "ml-system-icons/medal.png", "category": "ml-system-icons", "name": "medal.png", "source": "openmoji:1st-place-medal", "tags": ["top-k", "ranking", "gold"]},
+    {"path": "ml-system-icons/puzzle.png", "category": "ml-system-icons", "name": "puzzle.png", "source": "openmoji:puzzle-piece", "tags": ["compose", "complementarity", "modular"]},
+    {"path": "ml-system-icons/shield.png", "category": "ml-system-icons", "name": "shield.png", "source": "openmoji:shield", "tags": ["safety", "abstain", "guardrail"]},
+    {"path": "ml-system-icons/shuffle.png", "category": "ml-system-icons", "name": "shuffle.png", "source": "openmoji:shuffle-tracks-button", "tags": ["route", "adapt", "switch"]},
+    {"path": "ml-system-icons/snowflake.png", "category": "ml-system-icons", "name": "snowflake.png", "source": "openmoji:snowflake", "tags": ["frozen", "weights", "checkpoint"]},
+    {"path": "ml-system-icons/stopwatch.png", "category": "ml-system-icons", "name": "stopwatch.png", "source": "openmoji:stopwatch", "tags": ["latency", "delay", "time"]},
+    {"path": "ml-system-icons/warn.png", "category": "ml-system-icons", "name": "warn.png", "source": "openmoji:warning", "tags": ["failure", "ood", "warning"]}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "references": [
+    {
+      "id": "asymmetric-foil-plus-loop",
+      "title": "Asymmetric Baseline Foil + Closed-Loop Architecture",
+      "venue": "ML Conference Archetype",
+      "pattern": "Left compact dashed red foil (~24% width) showing where standard assumptions break; right main canvas (~76% width) showing inputs, highlighted core representation, and non-crossing feedback loops.",
+      "notes": "Keep baseline text minimal (3-4 steps + visual failure tags) so 75% of visual attention lands on the proposed mechanism and its behavioral impact.",
+      "file": "",
+      "added_at": "2026-12-20"
+    },
+    {
+      "id": "multi-zoom-evidence-cards",
+      "title": "Macro Pipeline with Embedded Micro Data Curves",
+      "venue": "Systems & Multimodal ML Archetype",
+      "pattern": "High-level structural boxes containing tiny axis-minimal empirical/schematic curves (distributions, signal traces, decay curves) alongside 1-2 native LaTeX equations.",
+      "notes": "Showing an actual shifted distribution or degraded waveform inside a card communicates in 1 second what a 20-word bullet list fails to convey.",
+      "file": "",
+      "added_at": "2026-12-20"
+    }
+  ]
+}

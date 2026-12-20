@@ -309,9 +309,16 @@ def resolve_embedded_files_into_data(data: dict, embedded_map: dict[str, str], m
     if not embedded_map:
         return
     files = data.setdefault("files", {})
+    home_workspace = Path(
+        __import__("os").environ.get(
+            "SELF_IMPROVING_FIGURES_HOME",
+            str(Path.home() / ".local/share/self-improving-figures"),
+        )
+    ).expanduser()
     search_roots = [
         md_path.parent,
         md_path.parent / "assets",
+        home_workspace / "assets",
         Path.home() / ".local/share/figure-assets",
     ]
     # Pre-index basename -> Path recursively across categorized asset folders
@@ -492,18 +499,42 @@ def pack_to_obsidian_md(data: dict, target_md: Path, backup: bool = True) -> Pat
     return target_md
 
 
+def pack_to_standalone_excalidraw(data: dict, target_excalidraw: Path, backup: bool = True) -> Path:
+    """Write a self-contained `.excalidraw` JSON file with all categorized PNG assets base64-embedded in `files`."""
+    if target_excalidraw.exists() and backup:
+        stamp = dt.date.today().strftime("%Y%m%d")
+        bak = target_excalidraw.parent / f"{target_excalidraw.stem}.bak-{stamp}.excalidraw"
+        if not bak.exists():
+            shutil.copy2(target_excalidraw, bak)
+
+    custom_embeds: dict[str, str] = data.pop("__obsidian_embedded_files__", None) or {}
+    if custom_embeds:
+        resolve_embedded_files_into_data(data, custom_embeds, target_excalidraw)
+    for el in data.get("elements", []):
+        if el.get("type") == "text":
+            txt = el.get("text") if el.get("text") is not None else (el.get("originalText") or "")
+            el["text"] = txt
+            el["originalText"] = txt
+        elif el.get("type") == "image" and el.get("fileId") in data.get("files", {}):
+            el["status"] = "saved"
+
+    target_excalidraw.parent.mkdir(parents=True, exist_ok=True)
+    target_excalidraw.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return target_excalidraw
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Unpack/pack Obsidian Excalidraw .md files")
+    parser = argparse.ArgumentParser(description="Unpack/pack Obsidian Excalidraw .md and standalone .excalidraw files")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_unpack = sub.add_parser("unpack", help="Extract .excalidraw JSON from Obsidian .md")
     p_unpack.add_argument("input_md", type=Path)
     p_unpack.add_argument("-o", "--output", type=Path, default=None)
 
-    p_pack = sub.add_parser("pack", help="Pack .excalidraw JSON into Obsidian .md")
+    p_pack = sub.add_parser("pack", help="Pack .excalidraw JSON into Obsidian .md or standalone .excalidraw")
     p_pack.add_argument("input_json", type=Path)
-    p_pack.add_argument("target_md", type=Path)
-    p_pack.add_argument("--no-backup", action="store_true", help="Skip creating .bak-YYYYMMDD.md.txt")
+    p_pack.add_argument("target_out", type=Path)
+    p_pack.add_argument("--no-backup", action="store_true", help="Skip creating .bak-YYYYMMDD backup")
 
     args = parser.parse_args()
     if args.cmd == "unpack":
@@ -513,7 +544,10 @@ def main() -> None:
         print(str(out))
     elif args.cmd == "pack":
         data = json.loads(args.input_json.read_text(encoding="utf-8"))
-        out = pack_to_obsidian_md(data, args.target_md, backup=not args.no_backup)
+        if args.target_out.suffix.lower() == ".md":
+            out = pack_to_obsidian_md(data, args.target_out, backup=not args.no_backup)
+        else:
+            out = pack_to_standalone_excalidraw(data, args.target_out, backup=not args.no_backup)
         print(str(out))
 
 

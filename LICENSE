@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-Third-Party Notices:
-- Core Excalidraw Playwright validation concepts build upon coleam00/excalidraw-diagram-skill (MIT).
-- Starter comic-outlined icons in `assets-template/` are sourced from OpenMoji (https://openmoji.org/) under CC BY-SA 4.0.
+Asset & Engine Credits:
+- Powered by the open-source Excalidraw canvas engine (https://excalidraw.com/).
+- Starter comic-outlined icons in `workspace-template/assets/` are sourced from OpenMoji (https://openmoji.org/) under CC BY-SA 4.0.

@@ -1,11 +1,11 @@
-"""Render Excalidraw JSON to PNG using Playwright + headless Chromium.
+"""Render standalone .excalidraw or Obsidian Excalidraw .md to PNG using Playwright + MathJax 3.
 
 Usage:
-    cd ~/.claude/skills/excalidraw-diagram/references
-    uv run python render_excalidraw.py <path-to-file.excalidraw> [--output path.png] [--scale 2] [--width 1920]
+    cd ~/.claude/skills/self-improving-figures/references
+    uv run python render_excalidraw.py <path-to-file.excalidraw-or-md> [--output path.png] [--scale 2] [--width 1920]
 
 First-time setup:
-    cd ~/.claude/skills/excalidraw-diagram/references
+    cd ~/.claude/skills/self-improving-figures/references
     uv sync
     uv run playwright install chromium
 """
@@ -81,7 +81,7 @@ def render(
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("ERROR: playwright not installed.", file=sys.stderr)
-        print("Run: cd ~/.claude/skills/excalidraw-diagram/references && uv sync && uv run playwright install chromium", file=sys.stderr)
+        print("Run: cd ~/.claude/skills/self-improving-figures/references && uv sync && uv run playwright install chromium", file=sys.stderr)
         sys.exit(1)
 
     # Read and validate (.excalidraw JSON or Obsidian Excalidraw .md)
@@ -128,7 +128,7 @@ def render(
         except Exception as e:
             if "Executable doesn't exist" in str(e) or "browserType.launch" in str(e):
                 print("ERROR: Chromium not installed for Playwright.", file=sys.stderr)
-                print("Run: cd ~/.claude/skills/excalidraw-diagram/references && uv run playwright install chromium", file=sys.stderr)
+                print("Run: cd ~/.claude/skills/self-improving-figures/references && uv run playwright install chromium", file=sys.stderr)
                 sys.exit(1)
             raise
 

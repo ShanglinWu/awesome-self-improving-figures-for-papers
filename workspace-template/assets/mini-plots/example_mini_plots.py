@@ -1,4 +1,4 @@
-"""Example template for generating hand-drawn `plt.xkcd()` transparent scientific mini-plots."""
+"""Recipe for generating transparent hand-drawn `plt.xkcd()` scientific mini-plots."""
 
 from pathlib import Path
 import matplotlib
@@ -10,7 +10,7 @@ import numpy as np
 def generate_demo_shift_plot(out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with plt.xkcd(scale=0.65, length=85, randomness=1.4):
-        fig, ax = plt.subplots(figsize=(2.0, 0.75))
+        fig, ax = plt.subplots(figsize=(2.0, 0.72))
         fig.patch.set_alpha(0.0)
         ax.patch.set_alpha(0.0)
         ax.set_xticks([])
@@ -33,6 +33,6 @@ def generate_demo_shift_plot(out_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    out = Path.home() / ".local/share/figure-assets/mini-plots/demo/shift_curve.png"
+    out = Path.home() / ".local/share/self-improving-figures/assets/mini-plots/demo/shift_curve.png"
     generate_demo_shift_plot(out)
     print(f"Saved demo mini-plot to {out}")

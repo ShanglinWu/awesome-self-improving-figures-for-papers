@@ -1,118 +1,131 @@
-# Awesome Excalidraw for Papers
+# Awesome Self-Improving Figures for Papers
 
-An agent skill (`Claude Code`, `Codex`, `Antigravity / Gemini`, `Pi`) for creating **100% editable scientific teaser, method, and architecture figures** in Excalidraw and **Obsidian Excalidraw**—with a consolidated personal style, auto-acquired comic icons, hand-drawn scientific mini-plots, native MathJax equations, and automated Playwright visual QA.
+As AI figure-drawing skills and image prompts spread across academic writing, **paper figures are starting to look identically templated**—the same cookie-cutter card grids, clashing clip-art, or uneditable raster blobs where fixing one symbol ruins the rest of the layout.
 
-![Signature Excalidraw Paper Figure Showcase](docs/showcase.png)
+That is not what scientific figures should look like. Every researcher and lab has a distinct way of thinking and arguing visually, and your teaser, method, and architecture figures should reflect **your own personal style and taste**.
+
+**Our philosophy:** Enable **self-improving, high-craft figure personalization with a human in the loop**. Rather than treating figure generation as a stateless one-shot prompt, this repository provides a **practical, plug-and-play starting point**—powered by [Excalidraw](https://excalidraw.com/) as a 100% editable canvas—where every figure you draw and every tweak you make by hand expands your visual assets and sharpens your agent's understanding of your style.
+
+![Self-Improving Personalized Paper Figures Showcase](docs/showcase.png)
 
 ---
 
-## Why This Exists: What Makes Your Figures *Yours*
+## How It Self-Improves With You (Human + Agent Co-Evolution)
 
-Most AI-generated paper figures fail in one of two ways:
-1. **Uneditable raster blobs** from text-to-image models where fixing one typo or nudging one arrow breaks the rest of the figure.
-2. **Generic "wall-of-text" vector boxes** with clashing clip-art and zero visual personality.
+Instead of starting from zero every deadline, `self-improving-figures` maintains a lightweight personal memory workspace (`~/.local/share/self-improving-figures/`) across three compounding pillars:
 
-Great research groups have an unmistakable visual identity across papers, slides, and grant proposals. This skill gives your coding agents two compounding capabilities that make your figures unmistakably **yours**:
+### 1. Categorized Visual Assets (OpenMoji API + Your Own Assets + `xkcd` Mini-Plots)
+- **Auto-acquired cohesive icons**: Queries 4,000+ vector icons from the **OpenMoji API** (uniform 2px dark outlines and flat pastel fills), rasterizes them via headless Chromium with transparent backgrounds, auto-crops them 1:1, and files them by semantic category (`agent-icons/`, `modality-data-icons/`, `ml-system-icons/`).
+- **Your custom lab assets**: Register your own mascots, domain icons, or device illustrations (`paperfig.py asset add`) into categorized folders so they carry across papers, slides, and posters.
+- **Hand-drawn scientific mini-plots**: Renders distributions, signal artifacts, rank reversals, and decay curves as transparent `matplotlib` `plt.xkcd()` miniature plots (`mini-plots/<paper>/`) matched to your palette, replacing walls of text with actual visual evidence.
 
-### 1. Consolidate Your Signature Style + Auto-Acquire Cohesive Icons
-- **One file defines your visual identity** (`excalidraw-diagram/references/color-palette.md`): stroke roughness (`roughness: 1` hand-drawn comic vs. `0` geometric vector), typography (`Comic Shanns`, `Excalifont`, or `Helvetica`), and semantic pastel swatches matched to Excalidraw's native OpenColor picker. Edit it once and every future figure across every agent inherits your style.
-- **Auto-acquire missing icons on demand** (`fetch_openmoji_icon.py`): instead of leaving plain text boxes or scraping mismatched web PNGs, the agent queries 4,000+ **OpenMoji** vector SVGs (CC BY-SA 4.0, drawn with uniform 2px dark outlines and flat pastel fills), rasterizes them via headless Chromium with transparent backgrounds, auto-crops them 1:1, and drops them straight into your asset library.
-- **Visualize phenomena with hand-drawn `plt.xkcd()` mini-plots**: icons represent *nouns* (sensors, hospitals, locks, memory); *scientific phenomena* (distribution shifts, signal degradation, stratified rank reversals, decay curves) are rendered as transparent `matplotlib` `plt.xkcd()` miniature curves using your exact palette colors.
+### 2. Evolving Style & Taste Memory (`style-profile.md` + `learn-edits`)
+- **Single source of style truth**: Typography (`Comic Shanns`, `Excalifont`, or `Helvetica`), stroke roughness, layout density, and semantic pastel swatches live in `style/style-profile.md`.
+- **Learns directly from your hand edits**: Every element on the Excalidraw canvas remains 100% editable by you. Running `paperfig.py learn-edits --before draft --after edited` diffs your manual canvas adjustments (font sizes, color swaps, shorter labels, wider spacing) and logs concrete taste deltas into `style/taste-memory.jsonl` so future drafts match your taste automatically.
 
-### 2. Categorized Asset Management That Compounds Across Papers
-Instead of dumping ad-hoc `.png` files into one messy folder every deadline, reusable visual vocabulary is organized by semantic category under `~/.local/share/figure-assets/` (and mirrored into your Obsidian Excalidraw `assets/` folder if you use Obsidian):
+### 3. Gold Reference Collection (`gold-references/`)
+- Curate great figures from papers you admire (`ICML`, `NeurIPS`, `CVPR`, `Nature`, etc.) alongside brief layout takeaways (`paperfig.py gold add`). Before composing a new figure, your agent inspects your gold collection for layout topology and visual hierarchy inspiration—rendered in *your* style rather than copied.
+
+### 4. Native Editable LaTeX Math (`$$...$$`) & Headless Visual QA
+- Essential formulas are embedded as native MathJax `$$...$$` elements—double-click editable in Obsidian Excalidraw and rendered identically via MathJax 3 SVG in headless Playwright (`render_excalidraw.py`).
+- Before handing a draft to you, the agent compiles the figure to high-DPI PNG, visually inspects its own output for text clipping or arrow collisions, and iterates fixes in a closed loop.
+
+---
+
+## Built for Multi-Agent & Multi-Machine Workflows (Yet Plug-and-Play on One Laptop)
+
+Modern ML research rarely happens in one window:
+- **Multi-Agent Ready**: Installs across standalone coding agents (**Claude Code**, **Codex**, **Gemini / Antigravity**, **OpenCode**, **Pi**) and fits naturally beneath upper-layer multi-agent orchestrators (**T3 Code**, **Orca**, **Herdr**)—where experiment agents generate data curves, figure agents compose and Playwright-verify the canvas, and all agents share one unified style and asset memory.
+- **Multi-Machine Ready**: Experiments and data often live on remote Linux/GPU servers while you read and edit on your personal laptop. Agents compile, view, and refine headlessly on the server while syncing live to a human-visible **Obsidian Excalidraw** (or VS Code) panel on your laptop with automatic `.bak` backups.
+- **100% Plug-and-Play Without Obsidian or Multi-Machine SSH**: If you work on a single machine, do not use Obsidian, and have no prior Excalidraw skill installed, the default `local-excalidraw` mode works immediately—outputting self-contained `.excalidraw` files (with all icons base64-embedded) that open straight in **VS Code**, **Cursor**, or **[excalidraw.com](https://excalidraw.com)** alongside high-DPI PNGs.
+
+---
+
+## Quick Start (60 Seconds, Zero Prior Setup Required)
+
+### 1. Install
+
+```bash
+git clone https://github.com/ShanglinWu/awesome-self-improving-figures-for-papers.git
+cd awesome-self-improving-figures-for-papers
+./install.sh --all-agents
+```
+
+Verify your setup anytime:
+
+```bash
+python3 ~/.claude/skills/self-improving-figures/references/paperfig.py doctor
+```
+
+### 2. Choose Your Editing Mode (Works Out of the Box in Mode A)
+
+| Your Setup | What to Do | How You View & Edit |
+|------------|------------|---------------------|
+| **A. Single Machine (Default, Zero Config)** | Nothing! Already active after `./install.sh` | Open self-contained `.excalidraw` in **VS Code / Cursor** (*Excalidraw* extension) or drag onto **[excalidraw.com](https://excalidraw.com)** |
+| **B. Single Machine + Obsidian** | `python3 ~/.claude/skills/self-improving-figures/references/paperfig.py config --mode local-obsidian --vault-dir ~/Documents/Vault/Excalidraw` | Live `.md` canvas + double-click `$$LaTeX$$` inside **Obsidian Excalidraw** |
+| **C. Multi-Machine (Servers $\leftrightarrow$ Laptop)** | See [`docs/multi-machine-setup.md`](docs/multi-machine-setup.md) (SSH/Tailscale or Git/Syncthing) | Agents compile & refine on Linux servers; you inspect & hand-edit live on your laptop |
+
+### 3. Draw, Co-Edit, and Watch Your Style Compound
+
+Ask any of your coding agents:
+> *"Draw a two-column method overview figure for our paper using `self-improving-figures`. Visualize the input modalities and distribution shift instead of using text-only boxes, include our core objective in native LaTeX, and verify the layout."*
+
+Manage and grow your personal visual identity anytime via `paperfig.py`:
+
+```bash
+PAPERFIG=~/.claude/skills/self-improving-figures/references/paperfig.py
+
+# Auto-search & fetch cohesive comic-outlined icons from OpenMoji (4,000+ SVGs):
+python3 "$PAPERFIG" icon search "microscope"
+(cd ~/.claude/skills/self-improving-figures/references && \
+  uv run python paperfig.py icon fetch microscope --category ml-system-icons --name microscope.png)
+
+# Add your own custom mascot or domain illustration by category:
+python3 "$PAPERFIG" asset add ./my_lab_mascot.png --category agent-icons
+python3 "$PAPERFIG" asset list
+
+# Curate an inspiring figure from a great paper into your Gold Collection:
+python3 "$PAPERFIG" gold add \
+  --id "icml-teaser-loop" \
+  --title "Foil Contrast + Closed-Loop Overview" \
+  --venue "ICML" \
+  --pattern "Compact baseline failure strip on left + closed feedback architecture on right" \
+  --notes "Immediate visual contrast with minimal prose." \
+  --file ./inspiration.png
+
+# After you tweak a figure by hand, teach the skill your taste deltas:
+python3 "$PAPERFIG" learn-edits --before ./agent_draft.excalidraw --after ./my_edited.excalidraw
+```
+
+---
+
+## Repository Layout
 
 ```text
-~/.local/share/figure-assets/
-├── agent-icons/           # Your lab's custom mascots / badges for agentic controllers
-├── modality-data-icons/   # Sensors, clinical/physical modalities, domains (ecg, xray, hospital...)
-├── ml-system-icons/       # Model states, metrics, memory, actions (lock, brain, puzzle, shield...)
-└── mini-plots/<paper>/    # Paper-specific transparent plt.xkcd() curves & distributions
-```
-
-Every icon or mascot you curate for Paper 1 stays indexed and ready for Paper 2, slides, and posters.
-
----
-
-## Native Obsidian Excalidraw + Two-Way Human–Agent Editing
-
-Works seamlessly with both standalone `.excalidraw` files and **Obsidian Excalidraw** (`.md` with `excalidraw-plugin: parsed` and `compressed-json`):
-- **True two-way editing**: initialize or tweak a drawing by hand in Obsidian on your laptop, then let your agent unpack, refine layout, compile to PNG, inspect visually, and pack back (`obsidian_excalidraw.py`) with automatic `.bak-YYYYMMDD.md.txt` backups, strict 8-character block-ID normalization, and `rawText` synchronization.
-- **Native `$$LaTeX$$` equations**: embeds formulas as native Obsidian Excalidraw `$$...$$` entries in `## Embedded Files`—double-click editable in Obsidian and rendered identically via MathJax 3 SVG in headless Playwright (`render_excalidraw.py`).
-- **Automated Render-Inspect-Fix loop**: the agent compiles every draft to high-DPI PNG, inspects its own output for text clipping or arrow collisions, and iterates before handing the file back.
-
----
-
-## Quick Start
-
-### 1. Install Across Your Coding Agents
-
-```bash
-git clone https://github.com/ShanglinWu/awesome-excalidraw-for-papers.git
-cd awesome-excalidraw-for-papers
-./install.sh --all-agents --setup-renderer
-```
-
-`install.sh` installs `excalidraw-diagram` into `~/.claude/skills/excalidraw-diagram`, links it into `~/.codex/skills`, `~/.gemini/config/skills`, and `~/.pi/agent/skills`, seeds `~/.local/share/figure-assets/` with categorized starter icons (preserving any existing assets), and sets up headless Playwright Chromium via `uv`.
-
-### 2. Make the Style Yours (30 Seconds)
-
-1. Edit `~/.claude/skills/excalidraw-diagram/references/color-palette.md` to choose your signature preset (default: hand-drawn comic `roughness: 1` + `Comic Shanns` `fontFamily: 8` + OpenColor pastels) or your lab's custom hex palette.
-2. Drop any custom lab/agent mascots (`256×256` transparent PNGs) into `~/.local/share/figure-assets/agent-icons/`.
-
-### 3. Auto-Acquire New Icons Anytime
-
-Your agent runs this automatically when a concept needs a new icon, or you can run it directly:
-
-```bash
-# Search 4,000+ OpenMoji comic-outlined icons:
-python3 ~/.claude/skills/excalidraw-diagram/references/fetch_openmoji_icon.py --search "microscope"
-
-# Auto-fetch, rasterize to transparent 1:1 PNG, and file under a category:
-cd ~/.claude/skills/excalidraw-diagram/references
-uv run python fetch_openmoji_icon.py \
-  --fetch microscope \
-  --category ml-system-icons \
-  --name microscope.png
-```
-
-To automatically mirror newly fetched icons into an Obsidian Excalidraw vault (locally or over SSH to another machine), set:
-
-```bash
-export EXCALIDRAW_VAULT_ASSETS="/path/to/ObsidianVault/Excalidraw/assets"
-# or across machines:
-export EXCALIDRAW_VAULT_ASSETS="user@your-mac:/path/to/ObsidianVault/Excalidraw/assets"
+awesome-self-improving-figures-for-papers/
+├── install.sh                                       # Zero-config multi-agent installer
+├── docs/
+│   ├── showcase.png                                 # Self-improving & multi-machine loop overview
+│   └── multi-machine-setup.md                       # Single-machine, Obsidian & Server <-> Laptop guide
+├── workspace-template/                              # Seeded into ~/.local/share/self-improving-figures/
+│   ├── config.json                                  # Active mode (local-excalidraw | local-obsidian | remote-sync)
+│   ├── style/style-profile.md                       # Personal typography, layout, palette & taste memory
+│   ├── gold-references/index.json                   # Curated exemplar paper figures & layout archetypes
+│   └── assets/                                      # Categorized icons (Agents, Data, ML) & xkcd mini-plots
+└── skills/
+    └── self-improving-figures/                      # Standalone multi-agent skill package
+        ├── SKILL.md                                 # 6-step human-in-the-loop self-improving workflow
+        └── references/
+            ├── paperfig.py                          # CLI: doctor, config, icon, asset, gold, learn-edits, sync
+            ├── obsidian_excalidraw.py               # Standalone .excalidraw & lossless Obsidian .md packer
+            ├── render_excalidraw.py                 # Headless Playwright + MathJax 3 PNG compiler
+            └── render_template.html                 # Excalidraw SVG + MathJax 3 browser harness
 ```
 
 ---
 
-## Repository Structure
+## License & Credits
 
-```text
-awesome-excalidraw-for-papers/
-├── install.sh                                   # Multi-agent skill & asset-library installer
-├── docs/showcase.png                            # Rendered showcase figure
-├── assets-template/                             # Starter categorized asset taxonomy
-│   ├── agent-icons/                             # Drop your custom agent mascots here
-│   ├── modality-data-icons/                     # Starter sensor & modality icons
-│   ├── ml-system-icons/                         # Starter ML state & action icons
-│   └── mini-plots/example_mini_plots.py         # Hand-drawn plt.xkcd() mini-plot recipe
-└── excalidraw-diagram/                          # Agent Skill package
-    ├── SKILL.md                                 # Design rules, asset workflow & QA checklist
-    └── references/
-        ├── color-palette.md                     # Single source of truth for your figure style
-        ├── fetch_openmoji_icon.py               # Auto-search & rasterize OpenMoji SVG icons
-        ├── obsidian_excalidraw.py               # Lossless Obsidian .md <-> .excalidraw packer
-        ├── render_excalidraw.py                 # Headless Playwright + MathJax 3 PNG compiler
-        ├── render_template.html                 # Excalidraw SVG + MathJax 3 browser harness
-        ├── element-templates.md                 # Shape, arrow & native LaTeX JSON templates
-        └── json-schema.md                       # Excalidraw + Obsidian schema reference
-```
-
----
-
-## License & Acknowledgments
-
-- Code and skill instructions: [MIT License](LICENSE).
-- Core Playwright validation loop inspired by [`coleam00/excalidraw-diagram-skill`](https://github.com/coleam00/excalidraw-diagram-skill).
-- Starter comic icons in `assets-template/` from [OpenMoji](https://openmoji.org/) (CC BY-SA 4.0).
+- Released under the [MIT License](LICENSE).
+- Powered by the open-source [Excalidraw](https://excalidraw.com/) canvas ecosystem.
+- Starter icons in `workspace-template/assets/` sourced from [OpenMoji](https://openmoji.org/) (CC BY-SA 4.0).
