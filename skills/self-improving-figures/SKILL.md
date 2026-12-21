@@ -33,10 +33,18 @@ uv sync && uv run playwright install chromium
 
 Run every figure task as a **co-evolving loop** where both the agent and the researcher refine the figure AND consolidate reusable assets and taste:
 
-### Step 1: Load Personal Style, Categorized Assets & Gold References
+### Step 1: Load Personal Style, Categorized Assets & Reference Sources
 Before designing layout or writing JSON, read the researcher's three persistent memory stores:
 1. **Style & Taste Profile**: `~/.local/share/self-improving-figures/style/style-profile.md` (active `fontFamily`, `roughness`, semantic palette, and learned personal taste rules).
-2. **Gold Reference Collection**: `python3 .../paperfig.py gold list` (inspect relevant layout archetypes or saved exemplar figures in `gold-references/` for composition inspiration).
+2. **Gold Reference Collection & Top-Conf Figure Gallery (`https://topconf-paper-figure-gallery.cn/`)**:
+   - Always check local curated exemplars first: `python3 .../paperfig.py gold list`.
+   - **Whenever the user asks to initialize from a reference source or refine referring to a reference source**, search and download real top-conference exemplars (`5,595+` main/teaser/framework/conceptual figures across **ICLR, ICML, NeurIPS, CVPR, ACL, AAAI**, filterable by `--venue`, `--pattern`, `--tier oral|spotlight|best`, `--year`, and keywords):
+     ```bash
+     PAPERFIG=~/.claude/skills/self-improving-figures/references/paperfig.py
+     python3 "$PAPERFIG" gallery search "agent" --venue icml --pattern framework --tier oral --limit 6
+     python3 "$PAPERFIG" gallery fetch <figure-id>
+     ```
+   - Visually inspect the downloaded reference image(s) (`~/.local/share/self-improving-figures/gold-references/gallery/<figure-id>.jpg`) to study their **panel topology, reading order, visual density, and contrast structure**, then render the user's scientific content in the user's own `style-profile.md` aesthetic (never copy unrelated scientific claims or text). If a fetched gallery figure proves especially effective, promote it into the permanent gold collection via `--save-gold --notes "..."`.
 3. **Categorized Asset Inventory**: `python3 .../paperfig.py asset list` (reuse existing mascots and domain icons before fetching new ones).
 
 ### Step 2: Pull Latest Canvas (Preserve Human Edits)

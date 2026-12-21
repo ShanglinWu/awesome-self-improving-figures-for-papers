@@ -23,8 +23,9 @@ Instead of starting from zero every deadline, `self-improving-figures` maintains
 - **Single source of style truth**: Typography (`Comic Shanns`, `Excalifont`, or `Helvetica`), stroke roughness, layout density, and semantic pastel swatches live in `style/style-profile.md`.
 - **Learns directly from your hand edits**: Every element on the Excalidraw canvas remains 100% editable by you. Running `paperfig.py learn-edits --before draft --after edited` diffs your manual canvas adjustments (font sizes, color swaps, shorter labels, wider spacing) and logs concrete taste deltas into `style/taste-memory.jsonl` so future drafts match your taste automatically.
 
-### 3. Gold Reference Collection (`gold-references/`)
-- Curate great figures from papers you admire (`ICML`, `NeurIPS`, `CVPR`, `Nature`, etc.) alongside brief layout takeaways (`paperfig.py gold add`). Before composing a new figure, your agent inspects your gold collection for layout topology and visual hierarchy inspiration—rendered in *your* style rather than copied.
+### 3. Gold Reference Collection + Top-Conf Figure Gallery (`5,500+` Exemplars)
+- **Built-in Top-Conference Gallery search**: Connects directly to [**Top-Conf Figure Gallery**](https://topconf-paper-figure-gallery.cn/) (`5,595+` curated teaser, conceptual, framework, pipeline, architecture, and taxonomy figures across **ICLR, ICML, NeurIPS, CVPR, ACL, and AAAI**). Ask your agent to *initialize from a reference source* or *refine referring to a reference source*, and `paperfig.py gallery search/fetch` retrieves real Oral/Best-Paper layouts to study panel topology and visual hierarchy—while rendering your paper's mechanism in *your* personal style.
+- **Curate your own favorites**: Promote favorite gallery figures (`--save-gold`) or local snapshots (`paperfig.py gold add`) into `gold-references/` so your layout taste compounds over time.
 
 ### 4. Native Editable LaTeX Math (`$$...$$`) & Headless Visual QA
 - Essential formulas are embedded as native MathJax `$$...$$` elements—double-click editable in Obsidian Excalidraw and rendered identically via MathJax 3 SVG in headless Playwright (`render_excalidraw.py`).
@@ -84,7 +85,11 @@ python3 "$PAPERFIG" icon search "microscope"
 python3 "$PAPERFIG" asset add ./my_lab_mascot.png --category agent-icons
 python3 "$PAPERFIG" asset list
 
-# Curate an inspiring figure from a great paper into your Gold Collection:
+# Search & fetch real Oral / Best-Paper exemplars from Top-Conf Figure Gallery (5,500+ figures):
+python3 "$PAPERFIG" gallery search "agent" --venue icml --pattern framework --tier oral
+python3 "$PAPERFIG" gallery fetch icml2026-0107 --save-gold --notes "Clean left foil + right closed-loop cycle"
+
+# Or curate a local figure from a paper PDF into your Gold Collection:
 python3 "$PAPERFIG" gold add \
   --id "icml-teaser-loop" \
   --title "Foil Contrast + Closed-Loop Overview" \

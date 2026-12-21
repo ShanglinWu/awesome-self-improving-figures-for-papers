@@ -17,9 +17,11 @@ import collections
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -27,6 +29,10 @@ from pathlib import Path
 from obsidian_excalidraw import load_excalidraw_any, pack_to_obsidian_md, pack_to_standalone_excalidraw
 
 FONT_NAMES = {1: "Virgil (Hand-drawn)", 2: "Helvetica (Normal)", 3: "Cascadia (Mono)", 5: "Excalifont", 8: "Comic Shanns"}
+TOPCONF_GALLERY_BASES = [
+    "https://topconf-paper-figure-gallery.cn",
+    "https://qwdwqfwq.github.io/topconf-paper-figure-gallery",
+]
 
 
 def workspace_home() -> Path:
@@ -323,6 +329,134 @@ def cmd_gold(args: argparse.Namespace) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Subcommand 5b: gallery (Top-Conf Paper Figure Gallery search & fetch)
+# ---------------------------------------------------------------------------
+def _http_fetch_bytes(url: str, timeout: int = 30) -> bytes:
+    """Fetch bytes preferring `curl -sL` (fast HTTP/2 negotiation on CDN edges) with urllib fallback."""
+    curl_bin = shutil.which("curl")
+    if curl_bin:
+        res = subprocess.run(
+            [curl_bin, "-fsSL", "--retry", "2", "--max-time", str(timeout), "-A", "Mozilla/5.0", url],
+            capture_output=True,
+        )
+        if res.returncode == 0 and res.stdout:
+            return res.stdout
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def load_topconf_catalog(home: Path, refresh: bool = False) -> list[dict]:
+    """Load and locally cache the 5,500+ figure catalog from https://topconf-paper-figure-gallery.cn/."""
+    cache_p = home / "gold-references" / ".topconf_cache.json"
+    cache_p.parent.mkdir(parents=True, exist_ok=True)
+    if cache_p.exists() and not refresh:
+        age_days = (time.time() - cache_p.stat().st_mtime) / 86400.0
+        if age_days < 7.0:
+            try:
+                return json.loads(cache_p.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+
+    last_err: Exception | None = None
+    for base in TOPCONF_GALLERY_BASES:
+        try:
+            raw = _http_fetch_bytes(f"{base}/assets/figures.js", timeout=35).decode("utf-8", "ignore")
+            start = raw.index("[")
+            end = raw.rindex("]") + 1
+            figs = json.loads(raw[start:end])
+            cache_p.write_text(json.dumps(figs, ensure_ascii=False), encoding="utf-8")
+            return figs
+        except Exception as e:
+            last_err = e
+    if cache_p.exists():
+        return json.loads(cache_p.read_text(encoding="utf-8"))
+    raise RuntimeError(f"Could not reach Top-Conf Figure Gallery: {last_err}")
+
+
+def cmd_gallery(args: argparse.Namespace) -> None:
+    home = workspace_home()
+    figs = load_topconf_catalog(home, refresh=getattr(args, "refresh", False))
+
+    if args.gallery_cmd == "search":
+        q_tokens = [t.lower() for t in (args.query or "").split() if t.strip()]
+        tier_rank = {"best": 3, "oral": 2, "spotlight": 1, None: 0, "": 0}
+        matches: list[tuple[float, dict]] = []
+        for f in figs:
+            if args.venue and (f.get("venue") or "").lower() != args.venue.lower():
+                continue
+            if args.pattern and (f.get("pattern") or "").lower() != args.pattern.lower():
+                continue
+            if args.tier and (f.get("tier") or "").lower() != args.tier.lower():
+                continue
+            if args.year and int(f.get("year") or 0) != args.year:
+                continue
+            hay = f"{f.get('title', '')} {' '.join(f.get('authors') or [])} {f.get('pattern', '')} {f.get('venue', '')}".lower()
+            if q_tokens and not all(tok in hay for tok in q_tokens):
+                continue
+            rank_score = tier_rank.get(f.get("tier"), 0) * 100.0 + float(f.get("score") or 0.0) + (int(f.get("year") or 0) - 2020) * 2.0
+            matches.append((rank_score, f))
+
+        matches.sort(key=lambda x: -x[0])
+        top = [f for _, f in matches[: args.limit]]
+        print(f"Found {len(matches)} matching top-conference figure(s) (showing top {len(top)}):")
+        for f in top:
+            tier_tag = f" [{f['tier'].upper()}]" if f.get("tier") else ""
+            print(
+                f"- {f['id']} | {str(f.get('venue','')).upper()} {f.get('year')}{tier_tag} | pattern={f.get('pattern')} | score={f.get('score', 0):.1f} | {f.get('w')}x{f.get('h')}"
+            )
+            print(f"    Title: {f.get('title')}")
+            print(f"    Image: {TOPCONF_GALLERY_BASES[0]}/{f.get('image')}")
+            if f.get("paper"):
+                print(f"    Paper: {f.get('paper')}")
+    elif args.gallery_cmd == "fetch":
+        by_id = {f["id"]: f for f in figs}
+        if args.figure_id not in by_id:
+            sys.exit(f"Figure ID '{args.figure_id}' not found in Top-Conf Figure Gallery catalog.")
+        item = by_id[args.figure_id]
+        ext = Path(item["image"]).suffix or ".jpg"
+        out_dir = home / "gold-references" / "gallery"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"{item['id']}{ext}"
+
+        if not out_path.exists() or args.refresh:
+            img_bytes = None
+            for base in TOPCONF_GALLERY_BASES:
+                try:
+                    img_bytes = _http_fetch_bytes(f"{base}/{item['image']}", timeout=30)
+                    if img_bytes:
+                        break
+                except Exception:
+                    continue
+            if not img_bytes:
+                sys.exit(f"Failed to download figure image for {item['id']}")
+            out_path.write_bytes(img_bytes)
+
+        print(f"Downloaded reference figure: {out_path}")
+        print(f"  Title  : {item.get('title')} ({str(item.get('venue','')).upper()} {item.get('year')}, {item.get('pattern')})")
+        if args.save_gold:
+            idx_p = home / "gold-references" / "index.json"
+            idx = json.loads(idx_p.read_text(encoding="utf-8")) if idx_p.exists() else {"version": 1, "references": []}
+            refs = [r for r in idx.get("references", []) if r.get("id") != item["id"]]
+            venue_str = f"{str(item.get('venue','')).upper()} {item.get('year')}" + (f" ({item['tier']})" if item.get("tier") else "")
+            refs.append(
+                {
+                    "id": item["id"],
+                    "title": item.get("title", item["id"]),
+                    "venue": venue_str,
+                    "pattern": item.get("pattern", "reference"),
+                    "notes": args.notes or f"Imported from Top-Conf Figure Gallery ({TOPCONF_GALLERY_BASES[0]}/{item['image']})",
+                    "file": f"gallery/{out_path.name}",
+                    "paper_url": item.get("paper", ""),
+                    "added_at": dt.date.today().isoformat(),
+                }
+            )
+            idx["references"] = refs
+            idx_p.write_text(json.dumps(idx, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"  Promoted into permanent Gold Reference Collection: {idx_p}")
+
+
+# ---------------------------------------------------------------------------
 # Subcommand 6: learn-edits (Human-in-the-Loop Style Co-Improvement!)
 # ---------------------------------------------------------------------------
 def _summarize_scene(data: dict) -> dict:
@@ -492,6 +626,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_ga.add_argument("--notes", type=str, required=True, help="Why this figure works & what to borrow")
     p_ga.add_argument("--file", type=Path, default=None, help="Optional PNG/PDF/JPG snapshot of the gold figure")
 
+    p_gal = sub.add_parser("gallery", help="Search & fetch from Top-Conf Figure Gallery (topconf-paper-figure-gallery.cn)")
+    gal_sub = p_gal.add_subparsers(dest="gallery_cmd", required=True)
+    p_gs = gal_sub.add_parser("search", help="Search 5,500+ ICLR/ICML/NeurIPS/CVPR/ACL/AAAI main figures")
+    p_gs.add_argument("query", nargs="?", default="", help="Keywords in title/authors (optional)")
+    p_gs.add_argument("--venue", choices=["iclr", "icml", "neurips", "cvpr", "acl", "aaai"])
+    p_gs.add_argument("--pattern", choices=["teaser", "conceptual", "framework", "pipeline", "architecture", "taxonomy"])
+    p_gs.add_argument("--tier", choices=["best", "oral", "spotlight"])
+    p_gs.add_argument("--year", type=int)
+    p_gs.add_argument("--limit", type=int, default=8)
+    p_gs.add_argument("--refresh", action="store_true", help="Force refresh cached catalog")
+    p_gf = gal_sub.add_parser("fetch", help="Download a figure from Top-Conf Figure Gallery for visual reference")
+    p_gf.add_argument("figure_id", type=str, help="Gallery figure ID, e.g. icml2026-0107")
+    p_gf.add_argument("--save-gold", action="store_true", help="Also register in permanent Gold Reference Collection")
+    p_gf.add_argument("--notes", type=str, default="", help="Design notes when saving to Gold Collection")
+    p_gf.add_argument("--refresh", action="store_true")
+
     p_lrn = sub.add_parser("learn-edits", help="Diff agent draft vs. human-edited figure to learn style/taste")
     p_lrn.add_argument("--before", type=Path, required=True)
     p_lrn.add_argument("--after", type=Path, required=True)
@@ -519,6 +669,7 @@ def main() -> None:
         "icon": cmd_icon,
         "asset": cmd_asset,
         "gold": cmd_gold,
+        "gallery": cmd_gallery,
         "learn-edits": cmd_learn_edits,
         "export": cmd_export,
         "sync": cmd_sync,
