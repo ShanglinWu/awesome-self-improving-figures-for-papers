@@ -6,13 +6,27 @@ That is not what scientific figures should look like. Every researcher and lab h
 
 **Our philosophy:** Enable **self-improving, high-craft figure personalization with a human in the loop**. Rather than treating figure generation as a stateless one-shot prompt, this repository provides a **practical, plug-and-play starting point**—powered by [Excalidraw](https://excalidraw.com/) as a 100% editable canvas—where every figure you draw and every tweak you make by hand expands your visual assets and sharpens your agent's understanding of your style.
 
-![Self-Improving Personalized Paper Figures Showcase](docs/showcase.png)
+![A figure you like is taken apart into editable components. Components, style and taste, and gold references form three levels of figure memory. Your next figure reuses the components, and your edits teach your taste.](docs/showcase.png)
+
+This overview was drawn with the component library it describes. Open the editable source, [`docs/showcase.excalidraw`](docs/showcase.excalidraw), in Excalidraw.
 
 ---
 
 ## How It Self-Improves With You (Human + Agent Co-Evolution)
 
-Instead of starting from zero every deadline, `self-improving-figures` maintains a lightweight personal memory workspace (`~/.local/share/self-improving-figures/`) across three compounding pillars:
+Instead of starting from zero every deadline, `self-improving-figures` maintains a lightweight personal memory workspace (`~/.local/share/self-improving-figures/`) across these pillars:
+
+### Learn From a Figure by Building Components
+A saved screenshot only helps imitation. A rebuilt component can be reused in every later figure. When you share a figure you like, the agent:
+
+1. records why you like it, in your words, and where it came from;
+2. takes it apart by visual device (depth, zoom, grouping, flow) and writes down what each device tells the reader;
+3. rebuilds each useful device as a parameterized, editable Excalidraw component, without copying the original artwork or content;
+4. uses it in a real figure, and fixes the component itself when something looks wrong.
+
+The starter library has seven parts: tilted grid plane, projection cone, card stack, cube, ghost cube, slab and block arrow. Agents call `components3d.py`. To draw by hand, import `components3d.excalidrawlib` into the Excalidraw library panel.
+
+![Starter component library](workspace-template/assets/3d-components/components3d.png)
 
 ### 1. Categorized Visual Assets (OpenMoji API + Your Own Assets + `xkcd` Mini-Plots)
 - **Auto-acquired cohesive icons**: Queries 4,000+ vector icons from the **OpenMoji API** (uniform 2px dark outlines and flat pastel fills), rasterizes them via headless Chromium with transparent backgrounds, auto-crops them 1:1, and files them by semantic category (`agent-icons/`, `modality-data-icons/`, `ml-system-icons/`).
@@ -110,13 +124,14 @@ python3 "$PAPERFIG" learn-edits --before ./agent_draft.excalidraw --after ./my_e
 awesome-self-improving-figures-for-papers/
 ├── install.sh                                       # Zero-config multi-agent installer
 ├── docs/
-│   ├── showcase.png                                 # Self-improving & multi-machine loop overview
+│   ├── showcase.png                                 # Overview figure
+│   ├── showcase.excalidraw                          # Editable source of the overview
 │   └── multi-machine-setup.md                       # Single-machine, Obsidian & Server <-> Laptop guide
 ├── workspace-template/                              # Seeded into ~/.local/share/self-improving-figures/
 │   ├── config.json                                  # Active mode (local-excalidraw | local-obsidian | remote-sync)
 │   ├── style/style-profile.md                       # Personal typography, layout, palette & taste memory
 │   ├── gold-references/index.json                   # Curated exemplar paper figures & layout archetypes
-│   └── assets/                                      # Categorized icons (Agents, Data, ML) & xkcd mini-plots
+│   └── assets/                                      # Icons, xkcd mini-plots & 3d-components/ library
 └── skills/
     └── self-improving-figures/                      # Standalone multi-agent skill package
         ├── SKILL.md                                 # 6-step human-in-the-loop self-improving workflow

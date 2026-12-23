@@ -260,7 +260,7 @@ def cmd_asset(args: argparse.Namespace) -> None:
             print("No assets directory yet.")
             return
         by_cat: dict[str, list[str]] = collections.defaultdict(list)
-        for p in sorted(assets_root.rglob("*.png")):
+        for p in sorted(q for q in assets_root.rglob("*") if q.suffix in {".png", ".excalidrawlib"}):
             rel = p.relative_to(assets_root)
             cat = str(rel.parent)
             by_cat[cat].append(rel.name)

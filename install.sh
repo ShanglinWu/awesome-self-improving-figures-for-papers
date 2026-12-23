@@ -42,7 +42,8 @@ mkdir -p "${WORKSPACE_DIR}/style" \
          "${WORKSPACE_DIR}/assets/agent-icons" \
          "${WORKSPACE_DIR}/assets/modality-data-icons" \
          "${WORKSPACE_DIR}/assets/ml-system-icons" \
-         "${WORKSPACE_DIR}/assets/mini-plots"
+         "${WORKSPACE_DIR}/assets/mini-plots" \
+         "${WORKSPACE_DIR}/assets/3d-components"
 
 cp -n "${REPO_DIR}/workspace-template/config.json" "${WORKSPACE_DIR}/config.json" 2>/dev/null || true
 cp -n "${REPO_DIR}/workspace-template/style/style-profile.md" "${WORKSPACE_DIR}/style/style-profile.md" 2>/dev/null || true
@@ -55,6 +56,7 @@ cp -n "${REPO_DIR}/workspace-template/assets/agent-icons/README.md" "${WORKSPACE
 cp -n "${REPO_DIR}/workspace-template/assets/modality-data-icons/"*.png "${WORKSPACE_DIR}/assets/modality-data-icons/" 2>/dev/null || true
 cp -n "${REPO_DIR}/workspace-template/assets/ml-system-icons/"*.png "${WORKSPACE_DIR}/assets/ml-system-icons/" 2>/dev/null || true
 cp -n "${REPO_DIR}/workspace-template/assets/mini-plots/example_mini_plots.py" "${WORKSPACE_DIR}/assets/mini-plots/" 2>/dev/null || true
+cp -n "${REPO_DIR}/workspace-template/assets/3d-components/"* "${WORKSPACE_DIR}/assets/3d-components/" 2>/dev/null || true
 
 if [ "${SETUP_RENDERER}" = true ]; then
   if command -v uv >/dev/null 2>&1; then

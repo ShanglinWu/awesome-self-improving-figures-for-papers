@@ -29,12 +29,28 @@ uv sync && uv run playwright install chromium
 
 ---
 
+## Learn From a Figure by Building Components
+
+This is the default method whenever the researcher shares a figure to learn from, their own or someone else's. A saved screenshot only helps imitation. A rebuilt component can be reused in every later figure.
+
+1. **Keep the reason.** Save the figure with `gold add`, its source, whether it is the researcher's own work, and what they like about it in their words.
+2. **Take it apart by visual device.** Look for how it shows depth, zoom, grouping, flow, state or repetition, instead of describing its overall look.
+3. **Name the meaning.** For each device, write what it tells the reader and when to use it. Skip a device that is only decoration.
+4. **Check the library first.** Extend an existing component with a parameter when possible. Add a new one only for a new device.
+5. **Rebuild it generically.** Write a parameterized function in `components3d.py` that emits native, grouped, editable elements. Borrow the device from other authors' figures, never their artwork, mascots, text or content.
+6. **Register it.** Add a sample to `_samples()` and run `python3 components3d.py` to rebuild the `.excalidrawlib` and the sheet. Render the sheet to `components3d.png`, inspect it, and add a line to `assets/README.md`.
+7. **Prove it in a real figure.** When a part needs a fix there, fix the component, so later figures inherit it.
+
+Apply the same method after finishing any figure: lift parts that are new and likely to recur into the library. Report which components were added or changed. Style rules inferred along the way stay candidates until the researcher approves them.
+
+---
+
 ## The 6-Step Self-Improving Human-in-the-Loop Lifecycle
 
 Run every figure task as a **co-evolving loop** where both the agent and the researcher refine the figure AND consolidate reusable assets and taste:
 
 ### Step 1: Load Personal Style, Categorized Assets & Reference Sources
-Before designing layout or writing JSON, read the researcher's three persistent memory stores:
+Before designing layout or writing JSON, read the researcher's four persistent memory stores:
 1. **Style & Taste Profile**: `~/.local/share/self-improving-figures/style/style-profile.md` (active `fontFamily`, `roughness`, semantic palette, and learned personal taste rules).
 2. **Gold Reference Collection & Top-Conf Figure Gallery (`https://topconf-paper-figure-gallery.cn/`)**:
    - Always check local curated exemplars first: `python3 .../paperfig.py gold list`.
@@ -46,6 +62,12 @@ Before designing layout or writing JSON, read the researcher's three persistent 
      ```
    - Visually inspect the downloaded reference image(s) (`~/.local/share/self-improving-figures/gold-references/gallery/<figure-id>.jpg`) to study their **panel topology, reading order, visual density, and contrast structure**, then render the user's scientific content in the user's own `style-profile.md` aesthetic (never copy unrelated scientific claims or text). If a fetched gallery figure proves especially effective, promote it into the permanent gold collection via `--save-gold --notes "..."`.
 3. **Categorized Asset Inventory**: `python3 .../paperfig.py asset list` (reuse existing mascots and domain icons before fetching new ones).
+4. **Component Library**: view `~/.local/share/self-improving-figures/assets/3d-components/components3d.png` and compose from these editable parts before drawing a new structure from scratch:
+   ```python
+   import sys; from pathlib import Path
+   sys.path.insert(0, str(Path.home() / ".local/share/self-improving-figures/assets/3d-components"))
+   from components3d import Canvas, PALETTE   # grid_plane, cone, card_stack, cube, slab, block_arrow
+   ```
 
 ### Step 2: Pull Latest Canvas (Preserve Human Edits)
 If editing an existing `.excalidraw` or Obsidian `.md` figure (or working in `local-obsidian` / `remote-sync` mode), pull the latest file first and keep a snapshot (`before.excalidraw`) so human edits are never overwritten:
@@ -103,4 +125,4 @@ Whenever the researcher edits the canvas on their laptop/editor or gives style f
      --after ./human_edited_figure.md \
      --note "Optional summary of user feedback"
    ```
-2. Update durable preferences in `~/.local/share/self-improving-figures/style/style-profile.md`, file any newly created icons/mini-plots under `assets/<category>/`, and register exemplary finished figures or external inspirations via `paperfig.py gold add`.
+2. Update durable preferences in `~/.local/share/self-improving-figures/style/style-profile.md`, file any newly created icons/mini-plots under `assets/<category>/`, lift recurring parts into the component library (see *Learn From a Figure by Building Components*), and register exemplary finished figures or external inspirations via `paperfig.py gold add`.
