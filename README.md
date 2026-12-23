@@ -6,9 +6,9 @@ That is not what scientific figures should look like. Every researcher and lab h
 
 **Our philosophy:** Enable **self-improving, high-craft figure personalization with a human in the loop**. Rather than treating figure generation as a stateless one-shot prompt, this repository provides a **practical, plug-and-play starting point**—powered by [Excalidraw](https://excalidraw.com/) as a 100% editable canvas—where every figure you draw and every tweak you make by hand expands your visual assets and sharpens your agent's understanding of your style.
 
-![A figure you like is taken apart into editable components. Components, style and taste, and gold references form three levels of figure memory. Your next figure reuses the components, and your edits teach your taste.](docs/showcase.png)
+![A figure you like is taken apart into editable components. Components, style and taste, and gold references form three levels of figure memory. Your next figure reuses the components, and your edits teach your taste.](docs/figure-memory.png)
 
-This overview was drawn with the component library it describes. Open the editable source, [`docs/showcase.excalidraw`](docs/showcase.excalidraw), in Excalidraw.
+This overview was drawn with the component library it describes. Open the editable source, [`docs/figure-memory.excalidraw`](docs/figure-memory.excalidraw), in Excalidraw.
 
 ---
 
@@ -124,8 +124,8 @@ python3 "$PAPERFIG" learn-edits --before ./agent_draft.excalidraw --after ./my_e
 awesome-self-improving-figures-for-papers/
 ├── install.sh                                       # Zero-config multi-agent installer
 ├── docs/
-│   ├── showcase.png                                 # Overview figure
-│   ├── showcase.excalidraw                          # Editable source of the overview
+│   ├── figure-memory.png                            # Overview figure
+│   ├── figure-memory.excalidraw                     # Editable source of the overview
 │   └── multi-machine-setup.md                       # Single-machine, Obsidian & Server <-> Laptop guide
 ├── workspace-template/                              # Seeded into ~/.local/share/self-improving-figures/
 │   ├── config.json                                  # Active mode (local-excalidraw | local-obsidian | remote-sync)
